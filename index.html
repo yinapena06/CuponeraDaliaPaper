@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0ed">
+<title>Vales para hacerte feliz | Dalia Paper Co.</title>
+<style>
+:root{
+  --cream:#f8f0ed; --paper:#fffaf8; --pink:#e8c5c8; --rose:#c58d94;
+  --wine:#8f535f; --ink:#49383a; --line:#d9b5b8; --muted:#8a7770;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{max-width:920px;margin:28px auto 18px;padding:26px 20px;text-align:center}
+.brand{font-size:.76rem;letter-spacing:.22em;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.2rem,7vw,4rem);line-height:1.02;color:var(--wine);margin:18px 0 10px}
+.subtitle{font-family:Georgia,serif;font-style:italic;color:var(--muted)}
+.personal{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.personal label{font-size:.8rem;color:var(--muted)}
+.personal input{display:block;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:180px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px auto 24px;padding:0 16px}
+button{border:0;border-radius:999px;padding:11px 17px;background:var(--wine);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;border:1px solid var(--line);color:var(--wine)}
+main{max-width:1000px;margin:0 auto;padding:0 18px 40px}
+.progress{max-width:600px;margin:0 auto 20px;text-align:center;color:var(--muted);font-size:.9rem}
+.track{height:8px;border-radius:20px;background:#eadcda;overflow:hidden;margin-top:8px}
+.fill{height:100%;width:0;background:var(--rose);transition:width .25s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.coupon{position:relative;display:flex;align-items:center;gap:13px;min-height:132px;padding:16px;background:var(--paper);border:1px dashed var(--rose);border-radius:16px;box-shadow:0 5px 18px #80515b12;overflow:hidden}
+.coupon:before,.coupon:after{content:"";position:absolute;top:50%;width:16px;height:16px;background:var(--cream);border-radius:50%;transform:translateY(-50%)}
+.coupon:before{left:-9px}.coupon:after{right:-9px}
+.num{align-self:stretch;display:flex;align-items:center;padding-right:12px;border-right:1px solid var(--line);font-family:Georgia,serif;color:var(--wine);font-size:.8rem;writing-mode:vertical-rl;transform:rotate(180deg)}
+.emoji{font-size:1.8rem;flex:0 0 34px;text-align:center}
+.copy{flex:1}
+.copy h2{font-family:Georgia,serif;font-size:1.13rem;line-height:1.2;font-weight:400;margin:0 0 7px;color:var(--wine)}
+.copy p{font-family:Georgia,serif;font-style:italic;font-size:.86rem;line-height:1.35;margin:0;color:var(--muted)}
+.redeem{background:#f1dfe0;color:var(--wine);font-size:.72rem;padding:8px 10px;margin-top:9px}
+.coupon.used{opacity:.68;background:#f2e9e7}
+.coupon.used .copy h2{text-decoration:line-through}
+.coupon.used .redeem{background:var(--wine);color:white}
+footer{text-align:center;padding:30px 20px 44px;color:var(--muted);font-family:Georgia,serif;font-style:italic}
+footer strong{display:block;font-family:Arial,sans-serif;font-style:normal;letter-spacing:.18em;font-size:.75rem;color:var(--wine);margin-top:15px}
+@media print{
+ body{background:white}
+ .actions,.redeem,.personal{display:none!important}
+ header{margin:10px auto;padding:10px}
+ main{padding:0 8px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .coupon{box-shadow:none;break-inside:avoid;min-height:118px}
+ .coupon.used{opacity:1}
+ footer{padding:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">DALIA PAPER CO. · COLECCIÓN AMOR</div>
+  <h1>Vales para hacerte feliz ♡</h1>
+  <div class="subtitle">20 pequeños detalles para alguien especial</div>
+  <div class="personal">
+    <label>Para
+      <input id="recipient" placeholder="Nombre de quien recibe">
+    </label>
+    <label>De parte de
+      <input id="giver" placeholder="Tu nombre">
+    </label>
+  </div>
+</header>
+<div class="actions">
+  <button onclick="window.print()">Imprimir / Guardar como PDF</button>
+  <button class="secondary" onclick="resetCoupons()">Reiniciar cupones</button>
+</div>
+<main>
+  <div class="progress"><span id="count">0 de 20 cupones canjeados</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <section class="grid" id="coupons"></section>
+</main>
+<footer>
+  «Los mejores regalos son los momentos que compartimos».
+  <strong>DALIA PAPER CO.</strong>
+</footer>
+<script>
+const items = [
+ ["💋","Un beso interminable","Cuando más lo necesites."],
+ ["☕","Tu comida o café favorito","Hoy el antojo lo eliges tú."],
+ ["🎈","Una cita sorpresa","Yo preparo el plan."],
+ ["🧖","Un masaje relajante","Un ratito solo para consentirte."],
+ ["🎬","Una tarde de películas","Tú eliges qué vemos."],
+ ["🥐","Un desayuno especial","Preparado con mucho cariño."],
+ ["🫶","Un abrazo de esos que curan todo","Sin prisa y con mucho amor."],
+ ["🗓️","Elegir nuestro próximo plan","Esta vez tú decides."],
+ ["🎮","Una noche de videojuegos juntos","Prometo jugar en tu equipo."],
+ ["🧁","Tu postre favorito","Un dulce detalle para ti."],
+ ["🍽️","Una cena preparada con amor","Una noche rica y especial."],
+ ["☁️","Una tarde sin preocupaciones","Hoy nos olvidamos de todo."],
+ ["🚗","Una salida espontánea","Vamos a donde nos lleve el día."],
+ ["🎁","Un día de consentimientos","Hoy eres la prioridad."],
+ ["✈️","Una aventura juntos","Creamos un recuerdo nuevo."],
+ ["💌","Una carta escrita a mano","Palabras que puedas guardar."],
+ ["🌙","Una noche romántica","Tiempo para nosotros dos."],
+ ["🛍️","Cumplirte un pequeño capricho","Ese gustito que tienes pendiente."],
+ ["👑","Un día dedicado exclusivamente a ti","Tú eliges cómo disfrutarlo."],
+ ["🎀","Una sorpresa especial","Porque sí, porque te quiero."]
+];
+const root=document.getElementById("coupons");
+items.forEach((item,i)=>{
+ const card=document.createElement("article");
+ card.className="coupon"; card.id="coupon-"+i;
+ card.innerHTML=`<div class="num">VALE Nº ${String(i+1).padStart(2,"0")}</div><div class="emoji">${item[0]}</div><div class="copy"><h2>${item[1]}</h2><p>${item[2]}</p><button class="redeem" type="button" aria-pressed="false">Marcar como canjeado</button></div>`;
+ card.querySelector("button").addEventListener("click",()=>toggleCoupon(i));
+ root.appendChild(card);
+});
+function toggleCoupon(i){
+ const card=document.getElementById("coupon-"+i);
+ card.classList.toggle("used");
+ const btn=card.querySelector("button");
+ const used=card.classList.contains("used");
+ btn.textContent=used?"✓ Canjeado · deshacer":"Marcar como canjeado";
+ btn.setAttribute("aria-pressed",String(used));
+ updateProgress();
+}
+function updateProgress(){
+ const used=document.querySelectorAll(".coupon.used").length;
+ document.getElementById("count").textContent=`${used} de 20 cupones canjeados`;
+ document.getElementById("fill").style.width=(used/20*100)+"%";
+}
+function resetCoupons(){
+ if(!confirm("¿Quieres dejar todos los cupones sin canjear?")) return;
+ document.querySelectorAll(".coupon").forEach(card=>{
+  card.classList.remove("used");
+  const btn=card.querySelector("button");
+  btn.textContent="Marcar como canjeado";btn.setAttribute("aria-pressed","false");
+ });
+ updateProgress();
+}
+</script>
+</body>
+</html>
